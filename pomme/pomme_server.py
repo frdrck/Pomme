@@ -1377,11 +1377,9 @@ if __name__ == '__main__':
         try:
             print("starting server", config.SERVER_HOST, config.SERVER_PORT)
             server = ThreadedHTTPServer((config.SERVER_HOST, config.SERVER_PORT), PommeHandler)
-            server.socket = ssl.wrap_socket(server.socket,
-                server_side=True,
-                certfile='cert.pem',
-                keyfile='key.pem',
-                ssl_version=ssl.PROTOCOL_SSLv23)
+            tls_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            tls_context.load_cert_chain(certfile='cert.pem', keyfile='key.pem')
+            server.socket = tls_context.wrap_socket(server.socket, server_side=True)
             print('Listening on', config.SERVER_HOST, config.SERVER_PORT, '...')
             print('PID', os.getpid())
             server.serve_forever()
